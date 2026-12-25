@@ -1,0 +1,299 @@
+---
+import { baseUrl } from '@/utils/functions';
+import { formatPackageTitle, packages } from '@/data/packages';
+---
+
+<section id='packages' class='packages' aria-labelledby='packages-title'>
+  <div class='packages__header'>
+    <div>
+      <p class='packages__eyebrow'>The collection</p>
+      <h2 id='packages-title' class='packages__title'>Package directory</h2>
+    </div>
+    <span class='packages__count'>{packages.length} packages</span>
+  </div>
+
+  <ul class='packages__grid'>
+    {
+      packages.map((item) => (
+        <li class='packages__item'>
+          <a
+            class='package-card'
+            href={item.href}
+            target='_blank'
+            rel='noopener noreferrer'
+            aria-label={`${formatPackageTitle(item.title)} on npm`}
+          >
+            <div class='package-card__media'>
+              <img
+                src={baseUrl(item.imageSrc)}
+                alt={formatPackageTitle(item.title)}
+                loading='lazy'
+                decoding='async'
+                draggable='false'
+              />
+              <span class='package-card__index'>{item.id}</span>
+              <svg
+                class='package-card__arrow'
+                viewBox='0 0 16 16'
+                aria-hidden='true'
+                width='16'
+                height='16'
+              >
+                <path
+                  d='M4.5 11.5 11.5 4.5M5.5 4.5h6v6'
+                  fill='none'
+                  stroke='currentColor'
+                  stroke-width='1.4'
+                  stroke-linecap='round'
+                  stroke-linejoin='round'
+                />
+              </svg>
+            </div>
+            <div class='package-card__body'>
+              <h3 class='package-card__name'>
+                {formatPackageTitle(item.title)}
+              </h3>
+              <span class='package-card__npm'>npm package</span>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  const grid = document.querySelector<HTMLElement>('.packages__grid');
+
+  if (grid && window.matchMedia('(hover: hover)').matches) {
+    grid.addEventListener('pointermove', (event) => {
+      const card = (event.target as HTMLElement).closest<HTMLElement>(
+        '.package-card'
+      );
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--x', `${event.clientX - rect.left}px`);
+      card.style.setProperty('--y', `${event.clientY - rect.top}px`);
+    });
+  }
+</script>
+
+<style>
+  .packages {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 84rem);
+    margin-inline: auto;
+    padding: clamp(3rem, 7vw, 6rem) clamp(1.25rem, 4vw, 2.5rem)
+      clamp(4rem, 8vw, 7rem);
+  }
+
+  .packages__header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid rgb(255 255 255 / 12%);
+  }
+
+  .packages__eyebrow {
+    font-family: var(--font-mono), monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .packages__title {
+    margin-top: 0.5rem;
+    font-family: var(--font-fraunces), serif;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    color: #faf6f4;
+  }
+
+  .packages__count {
+    font-family: var(--font-mono), monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(244 240 246 / 50%);
+    white-space: nowrap;
+  }
+
+  .packages__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+    gap: clamp(0.9rem, 1.6vw, 1.4rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .package-card {
+    --x: 50%;
+    --y: 50%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 1.1rem;
+    background: linear-gradient(
+      155deg,
+      rgb(32 28 42 / 62%),
+      rgb(12 11 18 / 78%)
+    );
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 8%),
+      0 18px 40px -30px rgb(0 0 0 / 90%);
+    color: inherit;
+    text-decoration: none;
+    transition:
+      transform 260ms ease,
+      border-color 260ms ease,
+      box-shadow 260ms ease;
+  }
+
+  .package-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      240px circle at var(--x) var(--y),
+      rgb(255 255 255 / 10%),
+      transparent 70%
+    );
+    transition: opacity 260ms ease;
+  }
+
+  .package-card:hover {
+    transform: translateY(-4px);
+    border-color: rgb(203 56 55 / 45%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 12%),
+      0 24px 50px -28px rgb(203 56 55 / 35%);
+  }
+
+  .package-card:hover::before {
+    opacity: 1;
+  }
+
+  .package-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  .package-card__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: rgb(255 255 255 / 3%);
+  }
+
+  .package-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 420ms ease;
+  }
+
+  .package-card:hover .package-card__media img {
+    transform: scale(1.06);
+  }
+
+  .package-card__index {
+    position: absolute;
+    top: 0.7rem;
+    left: 0.7rem;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 0.4rem;
+    background: rgb(8 8 12 / 65%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-family: var(--font-mono), monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    color: rgb(250 246 244 / 80%);
+  }
+
+  .package-card__arrow {
+    position: absolute;
+    right: 0.7rem;
+    bottom: 0.7rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.35rem;
+    border-radius: 50%;
+    background: rgb(8 8 12 / 68%);
+    border: 1px solid rgb(255 255 255 / 16%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #faf6f4;
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 240ms ease,
+      transform 240ms ease;
+  }
+
+  .package-card:hover .package-card__arrow,
+  .package-card:focus-visible .package-card__arrow {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .package-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1rem 1.1rem 1.15rem;
+    flex: 1;
+  }
+
+  .package-card__name {
+    font-family: var(--font-inter), sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #faf6f4;
+    overflow-wrap: anywhere;
+    transition: color 200ms ease;
+  }
+
+  .package-card:hover .package-card__name {
+    color: #ff8a88;
+  }
+
+  .package-card__npm {
+    margin-top: auto;
+    font-family: var(--font-mono), monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(244 240 246 / 38%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .package-card,
+    .package-card::before,
+    .package-card__media img,
+    .package-card__arrow {
+      transition: none;
+    }
+  }
+</style>
